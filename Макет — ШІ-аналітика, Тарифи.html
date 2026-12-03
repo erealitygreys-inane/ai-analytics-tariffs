@@ -181,9 +181,9 @@ const FILLS = {transcription:'Транскрибація', standard:'Станд�
 const MODEL_INFO = {
   'ElevenLabs':                {kind:'stt', desc:'Транскрипт: розділення спікерів; без термінів і без визначення ролей'},
   'gpt-6-luna':                {kind:'llm', desc:'OpenAI, режим fast, low — пропозиція для старту'},
-  'gemini-3.8-flash flex':     {kind:'llm', desc:'Google Gemini 3.8 Flash, flex'},
-  'Gemini 3.8 Flash standard': {kind:'llm', desc:'Google Gemini 3.8 Flash, standard'},
-  'gemini-3.5-flash-lite priority': {kind:'llm', desc:'Google Gemini 3.5 Flash-Lite, тариф Priority: швидка відповідь, завжди онлайн, не відбиває запити — пропозиція'},
+  'gemini-3.8-flash flex':     {kind:'llm', desc:'Google Gemini 3.8 Flash, flex. За оцінкою спеціаліста: зі знижкою, але відповідь до 15 хв, можливі відбої Google і ретраї — аналітика через 30–60 хв після транскрипту; не рекомендовано'},
+  'Gemini 3.8 Flash standard': {kind:'llm', desc:'Google Gemini 3.8 Flash, standard. За оцінкою спеціаліста: повільна обробка і відбої Google; не рекомендовано'},
+  'gemini-3.5-flash-lite priority': {kind:'llm', desc:'Google Gemini 3.5 Flash-Lite, тариф Priority: швидка відповідь, завжди онлайн, не відбиває запити. За оцінкою спеціаліста — рекомендовано серед моделей Google'},
 };
 const MODELS = Object.keys(MODEL_INFO);
 const KIND = {stt:'Транскрипт', llm:'LLM (аналітика)'};
