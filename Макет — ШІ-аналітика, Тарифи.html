@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Макет — ШІ-аналітика, Тарифи</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",Arial,sans-serif;color:#222;background:#f4f6f8}
+.wrap{max-width:1400px;margin:0 auto;padding:20px 28px 60px}
+.note{background:#fff8e1;border:1px solid #f0d58a;color:#6b5200;padding:8px 12px;border-radius:6px;margin-bottom:14px;font-size:13px}
+h1{font-size:24px;font-weight:600;margin:0 0 6px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #dde3e8;margin-bottom:18px}
+.tabs button{padding:8px 0;color:#777;background:none;border:0;border-bottom:2px solid transparent;font:inherit;cursor:pointer}
+.tabs button.on{color:#1a8bd0;border-bottom-color:#1a8bd0}
+.card{background:#fff;border:1px solid #e1e6ea;border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 10px}
+select,input,textarea,.btn{min-height:34px;border:1px solid #cfd6dc;border-radius:6px;padding:0 10px;background:#fff;font:inherit}
+textarea{padding:6px 10px;resize:vertical}
+input:disabled,select:disabled{background:#f1f3f5;color:#8a949c}
+.btn{cursor:pointer}.btn.primary{background:#1a8bd0;border-color:#1a8bd0;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#6b7680;font-weight:600;padding:8px;border-bottom:1px solid #e1e6ea;white-space:nowrap}
+td{padding:8px;border-bottom:1px solid #eef1f3;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:#f7fafc}tr.sel td{background:#e7f3fb}
+tfoot td{font-weight:600;border-top:1px solid #e1e6ea}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;border:1px solid;white-space:nowrap}
+.p-ok{background:#eaf6ea;color:#2e7d32;border-color:#b9dfb9}
+.p-warn{background:#fff4e5;color:#a35a00;border-color:#f3cf9b}
+.p-stop{background:#fdecec;color:#b71c1c;border-color:#f3b8b8}
+.p-off{background:#f1f3f5;color:#5f6b75;border-color:#dde3e8}
+.bar{width:140px;height:8px;background:#eef1f3;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar i{display:block;height:100%}
+.muted{color:#8a949c}.sub{color:#8a949c;font-size:12px}
+.desc{color:#6b7680;font-size:12px;max-width:340px;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}
+.grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#6b7680}
+.grid label.chk{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:#222}
+.grid .full{grid-column:1/-1}
+.rate{display:inline-block;min-width:92px;margin:2px 8px 2px 0;padding:4px 10px;border:1px solid #e1e6ea;border-radius:6px;background:#f7f9fb;vertical-align:top}
+.rate>.sub:first-child{display:block}.rate b{font-size:17px;color:#11679c}
+.rate.def{border-color:#1a8bd0;background:#e7f3fb}
+.rate.over b{color:#a35a00}
+.rates{display:flex;gap:12px;flex-wrap:wrap}
+.grid .rate-pick{display:flex;flex-direction:column;gap:6px;width:200px;padding:8px 10px;border:1px solid #e1e6ea;border-radius:6px;font-size:14px;color:#222}
+.grid .rate-pick:has(.f-avail:checked){border-color:#1a8bd0;background:#f3f9fd}
+.rate-pick .chk{display:flex;align-items:center;gap:8px;cursor:pointer}
+.rate-pick .chk input{min-height:0}
+.grid label.chk input{min-height:0}
+.err{color:#b71c1c;font-size:13px;margin:10px 0 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+pre{background:#f7f9fb;border:1px solid #e1e6ea;border-radius:6px;padding:12px;font-size:12px;overflow:auto;max-height:420px}
+.changed{color:#a35a00;font-size:12px;margin-left:6px}
+#selfcheck{margin-top:24px;font-size:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="note">Макет. Дані компаній вигадані, тарифна сітка — за пропозицією від 2026-12-03. Нічого не зберігається — після перезавантаження сторінки все повертається до початкового стану. Моделі: ElevenLabs, gpt-6-luna, gemini-3.8-flash flex, Gemini 3.8 Flash standard; ставки моделей у тарифах, крім gpt-6-luna і ElevenLabs, не задані — заповнюються у формі тарифу. Дизайн: «ШІ-аналітика — конфігуратор тарифних планів — дизайн».</div>
+<h1>Адмінка Stream — тарифи ШІ-аналітики</h1>
+<div class="tabs" role="tablist">
+  <button class="on" data-tab="tariffs" role="tab">Тарифи</button>
+  <button data-tab="companies" role="tab">Компанії</button>
+  <button data-tab="usage" role="tab">Використання</button>
+  <button data-tab="billing" role="tab">Запит біллінга</button>
+</div>
+
+<!-- Тарифи -->
+<section id="tab-tariffs">
+  <div class="card">
+    <h2>Моделі</h2>
+    <table>
+      <thead><tr><th>Модель</th><th>Тип</th><th>Опис</th><th>Де доступна в тарифі</th><th class="n">Тарифів з моделлю</th></tr></thead>
+      <tbody id="modelRows"></tbody>
+    </table>
+    <div class="sub" style="margin-top:8px">Ставка задається в кожному тарифі окремо для кожної відміченої моделі. Модель транскрипту — лише для тарифу «Транскрибація»; LLM-моделі — для тарифів з метриками (транскрипт входить у ставку). Склад «ElevenLabs + gpt-6-luna» на старті — пропозиція, не рішення.</div>
+  </div>
+  <div class="card">
+    <h2>Довідник тарифів</h2>
+    <table>
+      <thead><tr><th>Назва і опис</th><th>Наповнення</th><th>Ставка, грн/хв</th><th class="n">Хвилин у пакеті</th><th>Понад ліміт</th><th class="n">Правил</th><th class="n">Стандартних</th><th class="n">Кастомних</th><th>Статус</th></tr></thead>
+      <tbody id="tariffRows"></tbody>
+    </table>
+    <div class="row"><button class="btn primary" id="newTariff">+ Новий тариф</button><span class="sub">Клікніть рядок, щоб редагувати. Зміна ставки діє з моменту збереження: компаніям на цьому тарифі відкривається новий відрізок. Ліміти метрик — на компанію.</span></div>
+  </div>
+  <div class="card" id="tariffForm" hidden>
+    <h2 id="tariffFormTitle">Новий тариф</h2>
+    <div class="grid">
+      <label>Назва<input id="f-name" maxlength="60"></label>
+      <label>Наповнення<select id="f-fill"></select></label>
+      <label>Модель за замовчуванням<select id="f-model"></select></label>
+      <div class="full"><div class="sub" style="margin-bottom:4px" id="f-rates-title"></div><div class="rates" id="f-rates"></div></div>
+      <label class="chk"><input id="f-unlimited" type="checkbox"> Без ліміту хвилин</label>
+      <label>Хвилин у пакеті на місяць<input id="f-minutes" type="number" min="1" step="1"></label>
+      <label>Ставка понад ліміт, грн/хв (порожньо — зупинка на 100%)<input id="f-over" type="number" min="0.01" step="0.01"></label>
+      <label>Довідкова ціна пакета (за моделлю за замовч.), грн<input id="f-price" disabled></label>
+      <label>Ліміт правил<input id="f-rules" type="number" min="1" step="1"></label>
+      <label>Стандартних метрик (≤ 8)<input id="f-metrics" type="number" min="0" max="8" step="1"></label>
+      <label id="f-custom-wrap">Кастомних метрик на компанію<input id="f-custom" type="number" min="1" step="1"></label>
+      <label class="chk"><input id="f-active" type="checkbox"> Активний (можна призначати компаніям)</label>
+      <label class="full">Опис тарифу (вільний текст: умови, абонплата тощо; на розрахунок не впливає)<textarea id="f-desc" rows="2" maxlength="500"></textarea></label>
+    </div>
+    <div class="err" id="f-err" role="alert"></div>
+    <div class="row"><button class="btn primary" id="f-save">Зберегти в макеті</button><button class="btn" id="f-cancel">Скасувати</button></div>
+  </div>
+</section>
+
+<!-- Компанії -->
+<section id="tab-companies" hidden>
+  <div class="card">
+    <h2>Компанії та тарифи</h2>
+    <table>
+      <thead><tr><th>Компанія</th><th>Тариф</th><th>Модель</th><th class="n">Ставка зараз, грн/хв</th><th class="n">Використано, хв</th><th class="n">Ліміт пакета, хв</th><th>Використання</th><th>Статус</th></tr></thead>
+      <tbody id="companyRows"></tbody>
+    </table>
+    <div class="sub" style="margin-top:8px">Від 80% — жовте попередження. На 100%: якщо в тарифі є ставка понад ліміт — обробка триває за нею (переліміт); якщо немає — обробку нових дзвінків зупинено до докупівлі. Понад 150% показується «150+%».</div>
+  </div>
+  <div class="card" id="companyCard" hidden>
+    <h2 id="cc-title"></h2>
+    <div class="two">
+      <div>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <label>Тариф<select id="cc-tariff"></select></label>
+          <label>Модель <span id="cc-model-note"></span><select id="cc-model"></select></label>
+        </div>
+        <p class="sub">Хвилини, ставки і ліміти правил/метрик беруться з тарифу і для компанії не змінюються. Нова модель чи новий тариф — нова ставка з моменту зміни.</p>
+        <div id="cc-limits"></div>
+        <h2 style="margin-top:14px">Відрізки ставки цього місяця</h2>
+        <div id="cc-segments"></div>
+        <div class="row"><button class="btn" id="cc-sim">Імітувати +60 хв розмов</button><span class="sub">додає хвилини в поточний відрізок (лише для перевірки розрахунку)</span></div>
+      </div>
+      <div>
+        <div class="grid" style="grid-template-columns:1fr auto;align-items:end">
+          <label>Докупити хвилин (до кінця місяця)<input id="cc-topup" type="number" min="1" step="1" placeholder="напр. 500"></label>
+          <button class="btn primary" id="cc-topup-btn">Додати</button>
+        </div>
+        <div class="err" id="cc-err" role="alert"></div>
+        <div id="cc-usage" style="margin-top:12px"></div>
+        <h2 style="margin-top:14px">Докупівлі цього місяця</h2>
+        <div id="cc-topups"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Використання -->
+<section id="tab-usage" hidden>
+  <div class="card">
+    <h2>Загальна таблиця використання</h2>
+    <div class="row" style="margin:0 0 10px"><label class="sub">Місяць <select id="month" disabled><option id="monthOpt"></option></select></label><span class="sub">вибір місяця в макеті — заглушка</span></div>
+    <table>
+      <thead><tr><th>Компанія</th><th>Тариф</th><th class="n">Вартість хв, грн</th><th class="n">Хвилин</th><th class="n">з них понад ліміт</th><th class="n">Токенів</th><th class="n">Вартість, грн</th></tr></thead>
+      <tbody id="usageRows"></tbody>
+      <tfoot><tr><td colspan="3">Разом</td><td class="n" id="u-min"></td><td class="n" id="u-over"></td><td class="n" id="u-tok"></td><td class="n" id="u-cost"></td></tr></tfoot>
+    </table>
+    <div class="sub" style="margin-top:8px">Вартість = хвилини в межах пакета × ставка + хвилини понад пакет × ставка понад ліміт (якщо її немає — за звичайною ставкою; це хвилини дзвінків, що вже були в обробці на момент зупинки). Якщо ставка за місяць змінювалась, показано всі ставки через «→». Токени записуються, на ціну не впливають.</div>
+  </div>
+</section>
+
+<!-- Запит біллінга -->
+<section id="tab-billing" hidden>
+  <div class="card">
+    <h2>Відповідь CRM на запит біллінга</h2>
+    <p class="sub">Біллінг звертається раз на годину і передає проміжок: за останню годину або з 1 числа (коригування, якщо біллінг падав). CRM одразу рахує вартість за цей проміжок. У макеті хвилини за останню годину з'являються після кнопки «Імітувати +60 хв розмов» у картці компанії.</p>
+    <div class="row" style="margin:0 0 10px"><label class="sub">Проміжок <select id="billPeriod"><option value="hour">За останню годину</option><option value="month">З 1 числа</option></select></label>
+    <button class="btn primary" id="billBtn">Імітувати запит</button></div>
+    <pre id="billOut" hidden></pre>
+  </div>
+</section>
+
+<div id="selfcheck" class="muted"></div>
+</div>
+
+<script>
+'use strict';
+const FILLS = {transcription:'Транскрибація', standard:'Стандартні метрики', standard_custom:'Стандартні + кастомні'};
+// Довідник моделей (2026-12-03). kind: stt — транскрипт, llm — аналітика
+const MODEL_INFO = {
+  'ElevenLabs':                {kind:'stt', desc:'Транскрипт: розділення спікерів; без термінів і без визначення ролей'},
+  'gpt-6-luna':                {kind:'llm', desc:'OpenAI, режим fast, low — пропозиція для старту'},
+  'gemini-3.8-flash flex':     {kind:'llm', desc:'Google Gemini 3.8 Flash, flex'},
+  'Gemini 3.8 Flash standard': {kind:'llm', desc:'Google Gemini 3.8 Flash, standard'},
+};
+const MODELS = Object.keys(MODEL_INFO);
+const KIND = {stt:'Транскрипт', llm:'LLM (аналітика)'};
+const STT = 'ElevenLabs', A = 'gpt-6-luna';
+const kindFor = fill => fill === 'transcription' ? 'stt' : 'llm';
+const now = () => new Date().toISOString().slice(0,16).replace('T',' ');
+const today = now().slice(0,10), month = today.slice(0,7);
+// Тарифна сітка 2026-12-03. overRate: null — зупинка на 100%; unlimited — пакет не обмежує обробку
+let tariffs = [
+  {id:'t1', name:'Транскрибація', fill:'transcription', model:STT, rates:{[STT]:0.60}, unlimited:false, minutes:10000, overRate:null, maxRules:1, maxMetrics:0, maxCustom:0, active:true, desc:'Ставка тимчасова — вартість визначать окремо.'},
+  {id:'t2', name:'Promo', fill:'standard', model:A, rates:{[A]:0}, unlimited:false, minutes:300, overRate:null, maxRules:1, maxMetrics:8, maxCustom:0, active:true, desc:'Єдиний тариф тестового періоду, жорсткий ліміт хвилин. Після підключення на повноцінну послугу тариф перемикають.'},
+  {id:'t3', name:'Standart', fill:'standard', model:A, rates:{[A]:1.50}, unlimited:false, minutes:10000, overRate:null, maxRules:5, maxMetrics:8, maxCustom:0, active:true, desc:''},
+  {id:'t4', name:'Pro', fill:'standard_custom', model:A, rates:{[A]:1.80}, unlimited:false, minutes:50000, overRate:null, maxRules:20, maxMetrics:8, maxCustom:50, active:true, desc:''},
+  {id:'t5', name:'VIP', fill:'standard_custom', model:A, rates:{[A]:1.50}, unlimited:false, minutes:10000, overRate:1.40, maxRules:50, maxMetrics:8, maxCustom:100, active:true, desc:''},
+  {id:'t6', name:'Super VIP', fill:'standard_custom', model:A, rates:{[A]:1.80}, unlimited:true, minutes:null, overRate:null, maxRules:50, maxMetrics:8, maxCustom:100, active:true, desc:'Абонплата X грн — передоплата за пакет. CRM передоплату не приймає і не обробляє.'},
+];
+// Відрізок: з якого моменту діяли тариф, модель і ставки (ставки фіксуються при відкритті відрізка)
+function seg(from, tariffId, min){ const t = tariffs.find(x => x.id === tariffId);
+  return {from, tariffId, model:t.model, rate:t.rates[t.model], overRate:t.overRate, usedSec:min*60}; }
+let companies = [
+  {id:'c1', name:'ТОВ «Альфа»',   tokens:7900000,  skippedCalls:0,  topups:[], segments:[seg(month+'-01 00:00','t3',4000)]},
+  {id:'c2', name:'ТОВ «Бета»',    tokens:81500000, skippedCalls:0,  topups:[], segments:[seg(month+'-01 00:00','t3',3000), seg(month+'-01 14:30','t4',39500)]},
+  {id:'c3', name:'ФОП «Гамма»',   tokens:610000,   skippedCalls:14, topups:[], segments:[seg(month+'-01 00:00','t2',300)]},
+  {id:'c4', name:'ТОВ «Дельта»',  tokens:22400000, skippedCalls:0,  topups:[], segments:[seg(month+'-01 00:00','t5',11500)]},
+  {id:'c5', name:'ТОВ «Епсилон»', tokens:118000000,skippedCalls:0,  topups:[], segments:[seg(month+'-01 00:00','t6',60000)]},
+  {id:'c6', name:'ТОВ «Зета»',    tokens:1900000,  skippedCalls:0,  topups:[], segments:[seg(month+'-01 00:00','t1',2500)]},
+];
+// Події використання з міткою часу (мс) — з них рахується будь-який проміжок; у макеті їх додає лише кнопка імітації.
+// shortcut: стартові хвилини компаній лежать лише у відрізках і вважаються старшими за останню годину.
+companies.forEach(c => c.events = []);
+
+/* ---------- Розрахунки (чисті функції) ---------- */
+const r2 = x => Math.round(x*100)/100;
+const cur = c => c.segments[c.segments.length-1];
+const tariffOf = c => tariffs.find(t => t.id === cur(c).tariffId);
+const modelOf = c => cur(c).model;
+const limitMin = (c, t = tariffOf(c)) => t.unlimited ? Infinity : t.minutes + c.topups.reduce((s,x) => s + x.minutes, 0);
+const usedMin = c => c.segments.reduce((s,x) => s + x.usedSec, 0) / 60;
+const usagePct = (c, t = tariffOf(c)) => t.unlimited ? 0 : usedMin(c) / limitMin(c, t) * 100;
+const pctLabel = p => p > 150 ? '150+%' : Math.round(p) + '%';
+const level = p => p >= 100 ? 'stop' : p >= 80 ? 'warn' : 'ok';
+// ok | warn | over (переліміт за ставкою) | stop (зупинено) | unlimited
+function state(c, t = tariffOf(c)){
+  if (t.unlimited) return 'unlimited';
+  const l = level(usagePct(c, t));
+  return l === 'stop' ? (t.overRate != null ? 'over' : 'stop') : l;
+}
+// Хвилини в межах пакета — за ставкою відрізка, понад пакет — за ставкою понад ліміт (якщо її немає — за звичайною)
+function segCosts(c, limitSec = limitMin(c) * 60){
+  let cum = 0;
+  return c.segments.map(s => {
+    const within = Math.max(0, Math.min(s.usedSec, limitSec - cum)), over = s.usedSec - within;
+    cum += s.usedSec;
+    return {overSec:over, cost:r2(within/60*s.rate + over/60*(s.overRate ?? s.rate))};
+  });
+}
+const cost = (c, limitSec) => r2(segCosts(c, limitSec).reduce((s,x) => s + x.cost, 0));
+const overMin = (c, limitSec) => segCosts(c, limitSec).reduce((s,x) => s + x.overSec, 0) / 60;
+// Проміжок [from, to): початок включно, кінець не включно — подія на межі годин не рахується двічі
+function usageIn(events, from, to){
+  const ev = events.filter(e => e.at >= from && e.at < to);
+  return {minutes:r2(ev.reduce((s,e) => s + e.sec, 0) / 60),
+    over_minutes:r2(ev.reduce((s,e) => s + (e.overSec||0), 0) / 60),
+    tokens:ev.reduce((s,e) => s + e.tokens, 0),
+    cost_uah:r2(ev.reduce((s,e) => s + (e.sec - (e.overSec||0)) / 60 * e.rate + (e.overSec||0) / 60 * (e.overRate ?? e.rate), 0))};
+}
+// Нова модель / тариф / ставка — новий відрізок з моменту зміни; хвилини до зміни лишаються за старою ставкою
+function switchTo(c, tariffId, model, at = now()){
+  const t = tariffs.find(x => x.id === tariffId), rate = t.rates[model], overRate = t.overRate;
+  const s = cur(c);
+  if (s.tariffId === tariffId && s.model === model && s.rate === rate && s.overRate === overRate) return;
+  if (s.usedSec === 0 && s.from === at) c.segments.pop(); // порожній відрізок тієї ж хвилини не лишаємо
+  c.segments.push({from:at, tariffId, model, rate, overRate, usedSec:0});
+}
+function validateTariff(t){
+  const e = [], models = Object.keys(t.rates);
+  const isInt = (x, min) => Number.isInteger(x) && x >= min;
+  if (!String(t.name||'').trim()) e.push('Вкажіть назву.');
+  if (!models.length) e.push('Відмітьте хоча б одну модель.');
+  if (models.some(m => !Number.isFinite(t.rates[m]) || t.rates[m] < 0)) e.push('Ставка моделі — число від 0 (0 — безкоштовно, як у Promo).');
+  if (!(t.model in t.rates)) e.push('Модель за замовчуванням має бути серед відмічених.');
+  if (t.fill === 'transcription' && models.length !== 1) e.push('У тарифі «Транскрибація» використовується одна модель.');
+  if (models.some(m => MODEL_INFO[m] && MODEL_INFO[m].kind !== kindFor(t.fill))) e.push(t.fill === 'transcription' ? 'У тарифі «Транскрибація» — лише модель транскрипту.' : 'У тарифі з метриками — лише LLM-моделі (транскрипт входить у ставку).');
+  if (!t.unlimited && !isInt(t.minutes, 1)) e.push('Хвилин у пакеті — ціле число більше 0 (або «Без ліміту»).');
+  if (!t.unlimited && t.overRate != null && !(t.overRate > 0)) e.push('Ставка понад ліміт — більше 0 або порожньо (зупинка на 100%).');
+  if (!isInt(t.maxRules, 1)) e.push('Ліміт правил — ціле число від 1.');
+  if (t.fill === 'transcription' && (t.maxMetrics !== 0 || t.maxCustom !== 0)) e.push('У тарифі «Транскрибація» метрик немає.');
+  if (t.fill !== 'transcription' && !(isInt(t.maxMetrics, 1) && t.maxMetrics <= 8)) e.push('Стандартних метрик — від 1 до 8.');
+  if (t.fill === 'standard_custom' && !isInt(t.maxCustom, 1)) e.push('Кастомних метрик на компанію — ціле число від 1.');
+  return e;
+}
+
+/* ---------- Допоміжне ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fmt = (x, d=0) => x.toLocaleString('uk-UA', {minimumFractionDigits:d, maximumFractionDigits:d});
+const barColor = {ok:'#43a047', warn:'#f59f00', over:'#f59f00', stop:'#d32f2f'};
+function statusPill(c){ const t = tariffOf(c);
+  return ({ok:'<span class="pill p-ok">Активний</span>', warn:'<span class="pill p-warn">Активний · ≥ 80%</span>',
+    over:`<span class="pill p-warn">Переліміт · ${fmt(t.overRate ?? 0,2)} грн/хв</span>`,
+    stop:'<span class="pill p-stop">Зупинено: вичерпано пакет</span>', unlimited:'<span class="pill p-ok">Без ліміту</span>'})[state(c)]; }
+function usageCell(c, wide){ const st = state(c);
+  if (st === 'unlimited') return '<span class="muted">без ліміту</span>';
+  const p = usagePct(c);
+  return `<span class="bar"${wide?' style="width:220px"':''}><i style="width:${Math.min(p,100)}%;background:${barColor[st]}"></i></span>${wide?'<b>'+pctLabel(p)+'</b>':pctLabel(p)}`; }
+const opts = (list, sel) => list.map(([v,l]) => `<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`).join('');
+const ratesText = t => Object.entries(t.rates).map(([m,r]) => `<span class="rate${m===t.model?' def':''}"><span class="sub">${esc(m)}${m===t.model && Object.keys(t.rates).length > 1?'*':''}</span><b>${fmt(r,2)}</b><span class="sub"> грн/хв</span></span>`).join('');
+const overText = t => t.unlimited ? '<span class="muted">—</span>' : t.overRate != null ? `<span class="rate over"><span class="sub">переліміт</span><b>${fmt(t.overRate,2)}</b><span class="sub"> грн/хв</span></span>` : '<span class="pill p-stop">зупинка на 100%</span>';
+const minutesText = t => t.unlimited ? 'без ліміту' : fmt(t.minutes);
+
+/* ---------- Вкладки ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['tariffs','companies','usage','billing'].forEach(n => $('tab-'+n).hidden = n !== b.dataset.tab);
+  renderAll();
+});
+
+/* ---------- Тарифи ---------- */
+let editingId = null;
+function renderTariffs(){
+  $('tariffRows').innerHTML = tariffs.map(t => `<tr class="click${t.id===editingId?' sel':''}" data-id="${t.id}">
+    <td><b>${esc(t.name)}</b>${t.desc?`<div class="desc">${esc(t.desc)}</div>`:''}</td><td>${FILLS[t.fill]}</td><td>${ratesText(t)}</td>
+    <td class="n">${minutesText(t)}</td><td>${overText(t)}</td>
+    <td class="n">${t.maxRules}</td><td class="n">${t.fill==='transcription'?'—':t.maxMetrics}</td><td class="n">${t.fill==='standard_custom'?'до '+t.maxCustom:'—'}</td>
+    <td>${t.active?'<span class="pill p-ok">Активний</span>':'<span class="pill p-off">Неактивний</span>'}</td></tr>`).join('');
+  $('tariffRows').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => openTariff(tr.dataset.id));
+}
+function renderModels(){
+  $('modelRows').innerHTML = MODELS.map(m => { const i = MODEL_INFO[m], n = tariffs.filter(t => m in t.rates).length;
+    return `<tr><td><b>${esc(m)}</b></td><td>${KIND[i.kind]}</td><td class="desc">${esc(i.desc)}</td>
+      <td>${i.kind === 'stt' ? FILLS.transcription : FILLS.standard + ' / ' + FILLS.standard_custom}</td><td class="n">${n || '<span class="muted">—</span>'}</td></tr>`; }).join('');
+}
+function openTariff(id){
+  editingId = id;
+  const t = id ? tariffs.find(x => x.id === id) : {name:'', fill:'standard', model:A, rates:{[A]:''}, unlimited:false, minutes:1000, overRate:null, maxRules:1, maxMetrics:8, maxCustom:0, active:true, desc:''};
+  $('tariffFormTitle').textContent = id ? 'Редагування тарифу' : 'Новий тариф';
+  $('f-name').value = t.name;
+  $('f-fill').innerHTML = opts(Object.entries(FILLS), t.fill);
+  $('f-model').innerHTML = opts([[t.model, t.model]], t.model);
+  // галочка «доступна» на кожну модель; поле ставки видно лише у відмічених
+  $('f-rates').innerHTML = MODELS.map(m => `<label class="rate-pick">
+    <span class="chk"><input type="checkbox" name="f-avail" class="f-avail" value="${esc(m)}"${m in t.rates?' checked':''}> ${esc(m)}</span>
+    <span class="sub">${KIND[MODEL_INFO[m].kind]}</span>
+    <input type="number" class="f-rate" min="0" step="0.01" data-model="${esc(m)}" placeholder="грн/хв" value="${t.rates[m] ?? ''}"></label>`).join('');
+  $('f-unlimited').checked = t.unlimited;
+  $('f-minutes').value = t.minutes ?? '';
+  $('f-over').value = t.overRate ?? '';
+  $('f-rules').value = t.maxRules; $('f-metrics').value = t.maxMetrics; $('f-custom').value = t.maxCustom || '';
+  $('f-active').checked = t.active;
+  $('f-desc').value = t.desc || '';
+  $('f-err').textContent = '';
+  $('tariffForm').hidden = false;
+  $('f-rates').querySelectorAll('input').forEach(i => i.oninput = i.onchange = syncForm);
+  syncForm(); renderTariffs();
+}
+const checkedModels = () => [...$('f-rates').querySelectorAll('.f-avail:checked')].map(i => i.value);
+const num = v => String(v).trim() === '' ? NaN : Number(v);
+function readRates(){
+  // відмічена модель без ставки дає NaN — validateTariff покаже помилку (0 — допустима ставка)
+  const r = {};
+  checkedModels().forEach(m => r[m] = num($('f-rates').querySelector(`.f-rate[data-model="${m}"]`).value));
+  return r;
+}
+function readForm(){
+  const fill = $('f-fill').value, unlimited = $('f-unlimited').checked;
+  return {name:$('f-name').value.trim(), fill, model:$('f-model').value, rates:readRates(),
+    unlimited, minutes: unlimited ? null : num($('f-minutes').value),
+    overRate: unlimited || $('f-over').value.trim() === '' ? null : Number($('f-over').value),
+    maxRules:num($('f-rules').value), maxMetrics: fill === 'transcription' ? 0 : num($('f-metrics').value),
+    maxCustom: fill === 'standard_custom' ? num($('f-custom').value) : 0,
+    active:$('f-active').checked, desc:$('f-desc').value.trim()};
+}
+function syncForm(){
+  const fill = $('f-fill').value, unlimited = $('f-unlimited').checked;
+  if (fill === 'transcription') $('f-metrics').value = 0;
+  $('f-metrics').disabled = fill === 'transcription';
+  $('f-custom-wrap').hidden = fill !== 'standard_custom';
+  $('f-minutes').disabled = $('f-over').disabled = unlimited;
+  // «Транскрибація» — одна модель: галочки стають перемикачем, лишається перша відмічена
+  const one = fill === 'transcription', kind = kindFor(fill), all = [...$('f-rates').querySelectorAll('.f-avail')];
+  // моделі іншого типу ховаємо і знімаємо з них галочку
+  all.forEach(b => { const ok = MODEL_INFO[b.value].kind === kind; b.closest('.rate-pick').hidden = !ok; if (!ok) b.checked = false; });
+  const boxes = all.filter(b => MODEL_INFO[b.value].kind === kind);
+  if (one){ let seen = false; boxes.forEach(b => { if (b.checked && seen) b.checked = false; seen = seen || b.checked; }); }
+  boxes.forEach(b => { b.type = one ? 'radio' : 'checkbox'; $('f-rates').querySelector(`.f-rate[data-model="${b.value}"]`).hidden = !b.checked; });
+  $('f-rates-title').textContent = one ? 'Модель і ставка, грн/хв (у тарифі «Транскрибація» — одна модель)' : 'Доступні моделі і ставки, грн/хв (відмітьте моделі, доступні в тарифі; 0 — безкоштовно)';
+  const avail = checkedModels(), keep = avail.includes($('f-model').value) ? $('f-model').value : avail[0];
+  $('f-model').innerHTML = avail.length ? opts(avail.map(x => [x,x]), keep) : '<option value="">— відмітьте модель —</option>';
+  $('f-model').disabled = one || avail.length < 2;
+  const m = num($('f-minutes').value), r = readRates()[$('f-model').value];
+  $('f-price').value = unlimited ? 'без ліміту' : m > 0 && r >= 0 ? fmt(r2(m*r),2) : '—';
+}
+['f-fill','f-minutes','f-model','f-unlimited'].forEach(id => $(id).oninput = $(id).onchange = syncForm);
+$('newTariff').onclick = () => openTariff(null);
+$('f-cancel').onclick = () => { editingId = null; $('tariffForm').hidden = true; renderTariffs(); };
+$('f-save').onclick = () => {
+  const t = readForm(), errs = validateTariff(t);
+  if (editingId){
+    // компанія на моделі, яку прибрали з тарифу, лишилась би без ставки
+    const lost = companies.filter(c => cur(c).tariffId === editingId && !(modelOf(c) in t.rates)).map(c => c.name);
+    if (lost.length) errs.push('Модель, яку прибрали, використовують компанії: ' + lost.join(', ') + '. Спершу змініть їм модель.');
+  }
+  if (errs.length){ $('f-err').innerHTML = errs.map(esc).join('<br>'); return; }
+  if (editingId){
+    Object.assign(tariffs.find(x => x.id === editingId), t);
+    companies.filter(c => cur(c).tariffId === editingId).forEach(c => switchTo(c, editingId, modelOf(c)));
+  } else tariffs.push({id:'t'+Date.now(), ...t});
+  editingId = null; $('tariffForm').hidden = true; renderAll();
+};
+
+/* ---------- Компанії ---------- */
+let selCompany = null;
+function renderCompanies(){
+  $('companyRows').innerHTML = companies.map(c => { const t = tariffOf(c);
+    return `<tr class="click${c.id===selCompany?' sel':''}" data-id="${c.id}">
+    <td>${esc(c.name)}</td><td>${esc(t.name)}${t.active?'':' <span class="sub">(неактивний)</span>'}</td>
+    <td>${esc(modelOf(c))}${modelOf(c)!==t.model?'<span class="changed">змінено</span>':''}</td>
+    <td class="n">${fmt(cur(c).rate,2)}</td>
+    <td class="n">${fmt(usedMin(c),1)}</td><td class="n">${t.unlimited ? 'без ліміту' : fmt(limitMin(c))}</td>
+    <td>${usageCell(c)}</td><td>${statusPill(c)}</td></tr>`; }).join('');
+  $('companyRows').querySelectorAll('tr').forEach(tr => tr.onclick = () => { selCompany = tr.dataset.id; $('cc-err').textContent=''; renderCompanies(); });
+  renderCompanyCard();
+}
+function renderCompanyCard(){
+  const c = companies.find(x => x.id === selCompany);
+  $('companyCard').hidden = !c; if (!c) return;
+  const t = tariffOf(c), sc = segCosts(c);
+  $('cc-title').textContent = c.name;
+  // неактивні тарифи не пропонуються, але поточний лишається в списку
+  $('cc-tariff').innerHTML = opts(tariffs.filter(x => x.active || x.id === t.id).map(x => [x.id, x.name + (x.active?'':' (неактивний)')]), t.id);
+  $('cc-model').innerHTML = opts(Object.entries(t.rates).map(([m,r]) => [m, `${m} — ${fmt(r,2)} грн/хв${m===t.model && Object.keys(t.rates).length > 1?' (за замовч.)':''}`]), modelOf(c));
+  $('cc-model').disabled = Object.keys(t.rates).length < 2;
+  $('cc-model-note').innerHTML = modelOf(c) !== t.model ? '<span class="changed">змінено</span>' : '';
+  $('cc-limits').innerHTML = `<table><tbody>
+    <tr><td>Наповнення</td><td>${FILLS[t.fill]}</td></tr>
+    <tr><td>Хвилин у пакеті</td><td>${minutesText(t)}</td></tr>
+    <tr><td>Ставка зараз</td><td>${fmt(cur(c).rate,2)} грн/хв</td></tr>
+    <tr><td>Понад ліміт</td><td>${overText(t)}</td></tr>
+    <tr><td>Ліміт правил</td><td>${t.maxRules}</td></tr>
+    <tr><td>Метрики на компанію</td><td>${t.fill==='transcription'?'немає':t.maxMetrics+' стандартних'+(t.fill==='standard_custom'?` + до ${t.maxCustom} кастомних`:'')}</td></tr>
+    ${t.desc?`<tr><td>Опис тарифу</td><td class="desc">${esc(t.desc)}</td></tr>`:''}</tbody></table>`;
+  $('cc-segments').innerHTML = '<table><thead><tr><th>З моменту</th><th>Тариф</th><th>Модель</th><th class="n">Ставка</th><th class="n">Понад ліміт</th><th class="n">Хвилин</th><th class="n">з них понад</th><th class="n">Вартість, грн</th></tr></thead><tbody>' +
+    c.segments.map((s,i) => `<tr><td>${s.from}</td><td>${esc(tariffs.find(x => x.id === s.tariffId).name)}</td><td>${esc(s.model)}</td><td class="n">${fmt(s.rate,2)}</td><td class="n">${s.overRate != null ? fmt(s.overRate,2) : '—'}</td><td class="n">${fmt(s.usedSec/60,1)}</td><td class="n">${fmt(sc[i].overSec/60,1)}</td><td class="n">${fmt(sc[i].cost,2)}</td></tr>`).join('') +
+    `</tbody><tfoot><tr><td colspan="5">Разом за місяць</td><td class="n">${fmt(usedMin(c),1)}</td><td class="n">${fmt(overMin(c),1)}</td><td class="n">${fmt(cost(c),2)}</td></tr></tfoot></table>`;
+  $('cc-usage').innerHTML = `<div>${usageCell(c, true)} · ${fmt(usedMin(c),1)}${t.unlimited ? ' хв' : ' з ' + fmt(limitMin(c)) + ' хв'}</div>
+    <div style="margin-top:6px">${statusPill(c)}</div>
+    <div class="sub" style="margin-top:6px">Пропущено через вичерпаний пакет: ${c.skippedCalls} дзв.</div>`;
+  $('cc-topup').disabled = $('cc-topup-btn').disabled = t.unlimited;
+  $('cc-topups').innerHTML = t.unlimited ? '<p class="muted">Тариф без ліміту — докупівля не потрібна</p>' : c.topups.length ? '<table><thead><tr><th>Дата</th><th class="n">Хвилин</th></tr></thead><tbody>' + c.topups.map(x => `<tr><td>${x.date}</td><td class="n">${fmt(x.minutes)}</td></tr>`).join('') + '</tbody></table>' : '<p class="muted">Немає</p>';
+}
+const selC = () => companies.find(x => x.id === selCompany);
+$('cc-tariff').onchange = () => { const c = selC(), t = tariffs.find(x => x.id === $('cc-tariff').value); switchTo(c, t.id, t.model); renderCompanies(); };
+$('cc-model').onchange = () => { const c = selC(); switchTo(c, tariffOf(c).id, $('cc-model').value); renderCompanies(); };
+$('cc-sim').onclick = () => { const c = selC();
+  if (state(c) === 'stop'){ $('cc-err').textContent = 'Пакет вичерпано, переліміту в тарифі немає: нові дзвінки не обробляються.'; return; }
+  const s = cur(c), tokens = 900000, before = usedMin(c) * 60, limitSec = limitMin(c) * 60;
+  const overSec = Math.min(3600, Math.max(0, before + 3600 - limitSec)); // Infinity для «без ліміту» дає 0
+  s.usedSec += 3600; c.tokens += tokens;
+  c.events.push({at:Date.now(), sec:3600, overSec, tokens, rate:s.rate, overRate:s.overRate, model:s.model});
+  $('cc-err').textContent = ''; renderCompanies(); };
+$('cc-topup-btn').onclick = () => {
+  const n = Number($('cc-topup').value);
+  if (!Number.isInteger(n) || n < 1){ $('cc-err').textContent = 'Вкажіть ціле число хвилин більше 0.'; return; }
+  selC().topups.push({minutes:n, date:today});
+  $('cc-topup').value = ''; $('cc-err').textContent = ''; renderCompanies();
+};
+
+/* ---------- Використання ---------- */
+function renderUsage(){
+  $('monthOpt').textContent = month;
+  let m = 0, ov = 0, tok = 0, sum = 0;
+  $('usageRows').innerHTML = companies.map(c => { const t = tariffOf(c), k = cost(c), o = overMin(c); m += usedMin(c); ov += o; tok += c.tokens; sum += k;
+    const rates = c.segments.map(s => fmt(s.rate,2)).filter((v,i,a) => i === 0 || v !== a[i-1]).join(' → ');
+    const over = cur(c).overRate != null ? ` <span class="sub">· понад ${fmt(cur(c).overRate,2)}</span>` : '';
+    return `<tr><td>${esc(c.name)}</td><td>${esc(t.name)}</td><td class="n">${rates}${over}</td><td class="n">${fmt(usedMin(c),1)}</td><td class="n">${o ? fmt(o,1) : '—'}</td><td class="n">${fmt(c.tokens)}</td><td class="n">${fmt(k,2)}</td></tr>`; }).join('');
+  $('u-min').textContent = fmt(m,1); $('u-over').textContent = fmt(ov,1); $('u-tok').textContent = fmt(tok); $('u-cost').textContent = fmt(r2(sum),2);
+}
+
+/* ---------- Запит біллінга ---------- */
+$('billBtn').onclick = () => {
+  const to = Date.now(), d = new Date(to);
+  let out;
+  if ($('billPeriod').value === 'hour'){
+    const from = to - 3600e3;
+    out = {requested_at:d.toISOString(), period:{from:new Date(from).toISOString(), to:d.toISOString()},
+      companies: companies.map(c => ({company:c.name, tariff:tariffOf(c).name, ...usageIn(c.events, from, to)}))};
+  } else {
+    out = {requested_at:d.toISOString(), period:{from:new Date(d.getFullYear(), d.getMonth(), 1).toISOString(), to:d.toISOString()},
+      companies: companies.map(c => { const sc = segCosts(c);
+        return {company:c.name, tariff:tariffOf(c).name, minutes:r2(usedMin(c)), over_minutes:r2(overMin(c)), tokens:c.tokens, cost_uah:cost(c),
+          segments: c.segments.map((s,i) => ({from:s.from, tariff:tariffs.find(x => x.id === s.tariffId).name, model:s.model, rate_uah:s.rate, over_rate_uah:s.overRate, minutes:r2(s.usedSec/60), over_minutes:r2(sc[i].overSec/60), cost_uah:sc[i].cost}))}; })};
+  }
+  $('billOut').textContent = JSON.stringify(out, null, 2); $('billOut').hidden = false;
+};
+
+function renderAll(){ renderModels(); renderTariffs(); renderCompanies(); renderUsage(); }
+renderAll();
+
+/* ---------- Самоперевірка ---------- */
+(function(){
+  const one = (min, rate, overRate = null) => ({topups:[], segments:[{from:'x', tariffId:'_t', model:A, rate, overRate, usedSec:min*60}]});
+  const valid = {name:'x', fill:'standard_custom', model:A, rates:{[A]:1}, unlimited:false, minutes:10, overRate:null, maxRules:1, maxMetrics:8, maxCustom:100};
+  const tmp = {id:'_t', rates:{[A]:1.20, 'Модель X':1.50}, overRate:null};
+  tariffs.push(tmp);
+  let checks;
+  try {
+    checks = [
+      ['pctLabel(150)', pctLabel(150) === '150%'],
+      ['pctLabel(150.1)', pctLabel(150.1) === '150+%'],
+      ['level(79.9)=ok', level(79.9) === 'ok'],
+      ['level(80)=warn', level(80) === 'warn'],
+      ['level(100)=stop', level(100) === 'stop'],
+      ['10 хв × 2.5 = 25', cost(one(10, 2.5), Infinity) === 25],
+      ['хвилини без округлення дзвінка', usedMin({segments:[{usedSec:90}]}) === 1.5],
+      ['валідний тариф без помилок', validateTariff(valid).length === 0],
+      ['ставка 0 дозволена (Promo)', validateTariff({...valid, fill:'standard', maxCustom:0, rates:{[A]:0}}).length === 0],
+      ['від\'ємна ставка — помилка', validateTariff({...valid, rates:{[A]:-1}}).length > 0],
+      ['порожня ставка — помилка', validateTariff({...valid, rates:{[A]:NaN}}).length > 0],
+      ['модель за замовч. не відмічена — помилка', validateTariff({...valid, model:'Модель X'}).length > 0],
+      ['транскрибація з двома моделями — помилка', validateTariff({...valid, fill:'transcription', maxMetrics:0, maxCustom:0, rates:{[A]:1, 'Модель X':1}}).length > 0],
+      ['транскрибація з метриками — помилка', validateTariff({...valid, fill:'transcription', maxCustom:0}).length > 0],
+      ['транскрибація з LLM-моделлю — помилка', validateTariff({...valid, fill:'transcription', maxMetrics:0, maxCustom:0}).some(x => x.includes('лише модель транскрипту'))],
+      ['тариф з метриками з ElevenLabs — помилка', validateTariff({...valid, model:STT, rates:{[STT]:1}}).length > 0],
+      ['транскрибація з ElevenLabs — без помилок', validateTariff({...valid, fill:'transcription', model:STT, rates:{[STT]:0.6}, maxMetrics:0, maxCustom:0}).length === 0],
+      ['стандартних 9 — помилка', validateTariff({...valid, maxMetrics:9}).length > 0],
+      ['без ліміту без хвилин — без помилок', validateTariff({...valid, unlimited:true, minutes:null}).length === 0],
+      ['ставка понад ліміт 0 — помилка', validateTariff({...valid, overRate:0}).length > 0],
+      ['докупівля знімає зупинку', (() => { const c = one(1000, 1), T = {minutes:1000, overRate:null}; const a = state(c, T); c.topups.push({minutes:500}); return a === 'stop' && state(c, T) !== 'stop'; })()],
+      ['VIP 11 500 з 10 000: переліміт, 15 000 + 1 500 × 1,40 = 17 100', (() => { const c = one(11500, 1.5, 1.4); return state(c, {minutes:10000, overRate:1.4}) === 'over' && cost(c, 10000*60) === 17100 && overMin(c, 10000*60) === 1500; })()],
+      ['без ставки понад ліміт на 100% — зупинка', state(one(300, 0), {minutes:300, overRate:null}) === 'stop'],
+      ['без ліміту: стан unlimited, 100 хв × 1,80 = 180', (() => { const c = one(100, 1.8); return state(c, {unlimited:true}) === 'unlimited' && cost(c, Infinity) === 180; })()],
+      ['зміна моделі: старі хвилини за старою ставкою, нові — за новою', (() => { const c = one(100, 1.20); switchTo(c, '_t', 'Модель X', 'y'); cur(c).usedSec += 100*60; return c.segments.length === 2 && cost(c, Infinity) === 270; })()],
+      ['та сама модель — без нового відрізка', (() => { const c = one(10, 1.20); switchTo(c, '_t', A, 'y'); return c.segments.length === 1; })()],
+      ['проміжок: подія до початку не рахується, ставка — своя', (() => { const ev = [{at:0, sec:60, tokens:5, rate:1}, {at:7200e3, sec:60, tokens:7, rate:2}]; const u = usageIn(ev, 3600e3, 10800e3); return u.cost_uah === 2 && u.minutes === 1 && u.tokens === 7; })()],
+      ['межа проміжку: кінець не включно', (() => { const ev = [{at:3600e3, sec:60, tokens:1, rate:1}]; return usageIn(ev, 0, 3600e3).minutes === 0 && usageIn(ev, 3600e3, 7200e3).minutes === 1; })()],
+      ['проміжок з перелімітом: 1 хв × 1,50 + 1 хв × 1,40 = 2,90', usageIn([{at:0, sec:120, overSec:60, tokens:1, rate:1.5, overRate:1.4}], 0, 1).cost_uah === 2.9],
+    ];
+  } finally { tariffs.splice(tariffs.indexOf(tmp), 1); }
+  checks.forEach(([n, ok]) => console.assert(ok, 'Самоперевірка не пройшла: ' + n));
+  const okN = checks.filter(x => x[1]).length;
+  $('selfcheck').textContent = `Самоперевірка: ${okN}/${checks.length} OK` + (okN < checks.length ? ' — не пройшли: ' + checks.filter(x => !x[1]).map(x => x[0]).join(', ') : '');
+})();
+</script>
+</body>
+</html>
