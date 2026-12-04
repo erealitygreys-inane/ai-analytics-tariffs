@@ -59,7 +59,7 @@ pre{background:#f7f9fb;border:1px solid #e1e6ea;border-radius:6px;padding:12px;f
 </head>
 <body>
 <div class="wrap">
-<div class="note">Макет. Дані компаній вигадані, тарифна сітка — за пропозицією від 2026-12-03. Нічого не зберігається — після перезавантаження сторінки все повертається до початкового стану. Моделі: ElevenLabs, gpt-6-luna, gemini-3.8-flash flex, Gemini 3.8 Flash standard, gemini-3.5-flash-lite priority; ставки моделей у тарифах, крім gpt-6-luna і ElevenLabs, не задані — заповнюються у формі тарифу. Дизайн: «ШІ-аналітика — конфігуратор тарифних планів — дизайн».</div>
+<div class="note">Макет. Дані компаній вигадані, тарифна сітка — за пропозицією від 2026-12-03. Нічого не зберігається — після перезавантаження сторінки все повертається до початкового стану. Моделі: ElevenLabs, gpt-6-luna, gemini-3.8-flash flex, Gemini 3.8 Flash standard, gemini priority; ставки моделей у тарифах, крім gpt-6-luna і ElevenLabs, не задані — заповнюються у формі тарифу. Дизайн: «ШІ-аналітика — конфігуратор тарифних планів — дизайн».</div>
 <h1>Адмінка Stream — тарифи ШІ-аналітики</h1>
 <div class="tabs" role="tablist">
   <button class="on" data-tab="tariffs" role="tab">Тарифи</button>
@@ -183,7 +183,7 @@ const MODEL_INFO = {
   'gpt-6-luna':                {kind:'llm', desc:'OpenAI, режим fast, low — пропозиція для старту'},
   'gemini-3.8-flash flex':     {kind:'llm', desc:'Google Gemini 3.8 Flash, flex. За оцінкою спеціаліста: зі знижкою, але відповідь до 15 хв, можливі відбої Google і ретраї — аналітика через 30–60 хв після транскрипту; не рекомендовано'},
   'Gemini 3.8 Flash standard': {kind:'llm', desc:'Google Gemini 3.8 Flash, standard. За оцінкою спеціаліста: повільна обробка і відбої Google; не рекомендовано'},
-  'gemini-3.5-flash-lite priority': {kind:'llm', desc:'Google Gemini 3.5 Flash-Lite, тариф Priority: швидка відповідь, завжди онлайн, не відбиває запити. За оцінкою спеціаліста — рекомендовано серед моделей Google'},
+  'gemini priority':           {kind:'llm', desc:'Google Gemini, тариф Priority (яка саме модель — уточнюється):швидка відповідь, завжди онлайн, не відбиває запити. За оцінкою спеціаліста — рекомендовано серед моделей Google'},
 };
 const MODELS = Object.keys(MODEL_INFO);
 const KIND = {stt:'Транскрипт', llm:'LLM (аналітика)'};
